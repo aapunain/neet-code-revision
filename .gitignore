@@ -1,0 +1,18 @@
+# Gradle / Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# OS
+.DS_Store
+
+# Agent scratch space (task notes, reviews). Durable docs go in docs/.
+.agents/
+.worktrees/
