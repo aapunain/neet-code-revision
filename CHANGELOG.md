@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first. 
 
 ## Unreleased
 
+### Fixed
+
+- The live site showed the README instead of the app. The Pages source was "Deploy from a branch", so every
+  progress commit republished the README. Switched the source to GitHub Actions and documented the required setting.
+
 ## 2026-12-05
 
 ### Added

@@ -105,6 +105,9 @@ Do not pass `--disable-gpu`: the app needs WebGL2 and only shows an error withou
 8. **Ship.** Commit to `main` (the owner chose direct pushes), `git pull --rebase`, then push. Watch the CI run
    (`gh run watch`). If it fails, fix it right away.
 
+If the live site shows the README instead of the app, the Pages source was switched back to "Deploy from a branch".
+See "Build and deploy" in [docs/architecture.md](docs/architecture.md).
+
 ### Definition of done
 
 - Acceptance criteria in the spec are met, with tests where logic is involved.

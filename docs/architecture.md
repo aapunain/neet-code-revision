@@ -72,6 +72,11 @@ user pastes it into the "Connect GitHub" dialog. The app checks it with `GET /re
 
 Commits that only touch `data/**` skip CI, because the site reads the data at runtime.
 
+**Repository setting (required):** Settings → Pages → Source must be **GitHub Actions**. With "Deploy from a branch",
+GitHub's built-in Jekyll build runs on every push, including the site's `progress:` commits, and publishes
+`README.md` over the app. Check with `gh api repos/aapunain/neet-code-revision/pages --jq .build_type`; it must
+print `workflow`. To redeploy, run `gh workflow run ci.yml --ref main`.
+
 ## Known constraints
 
 - Compose for Web draws on a canvas: it needs WebGL2, the first load is about 4 MB compressed, and search engines
