@@ -6,6 +6,7 @@
       "startedAt": "2026-12-05T13:13:40Z",
       "completed": [
         "anagram-groups",
+        "check-if-array-is-sorted-and-rotated",
         "duplicate-integer",
         "find-all-numbers-disappeared-in-an-array",
         "is-anagram",
