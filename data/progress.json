@@ -6,7 +6,8 @@
       "startedAt": "2026-12-05T13:13:40Z",
       "completed": [
         "duplicate-integer",
-        "is-anagram"
+        "is-anagram",
+        "two-integer-sum"
       ]
     }
   ]
