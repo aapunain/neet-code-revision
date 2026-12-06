@@ -5,7 +5,8 @@
       "number": 1,
       "startedAt": "2026-12-05T13:13:40Z",
       "completed": [
-        "duplicate-integer"
+        "duplicate-integer",
+        "is-anagram"
       ]
     }
   ]
