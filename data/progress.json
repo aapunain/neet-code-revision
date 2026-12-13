@@ -10,7 +10,9 @@
         "duplicate-integer",
         "find-all-numbers-disappeared-in-an-array",
         "is-anagram",
+        "is-palindrome",
         "longest-common-prefix",
+        "products-of-array-discluding-self",
         "sort-colors",
         "string-encode-and-decode",
         "two-integer-sum"
