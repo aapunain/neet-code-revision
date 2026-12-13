@@ -16,8 +16,7 @@
         "remove-duplicates-from-sorted-array",
         "sort-colors",
         "string-encode-and-decode",
-        "two-integer-sum",
-        "two-integer-sum-ii"
+        "two-integer-sum"
       ]
     }
   ]
