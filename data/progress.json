@@ -13,6 +13,7 @@
         "is-palindrome",
         "longest-common-prefix",
         "products-of-array-discluding-self",
+        "remove-duplicates-from-sorted-array",
         "sort-colors",
         "string-encode-and-decode",
         "two-integer-sum"
