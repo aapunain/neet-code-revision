@@ -12,6 +12,7 @@
         "is-anagram",
         "longest-common-prefix",
         "sort-colors",
+        "string-encode-and-decode",
         "two-integer-sum"
       ]
     }
