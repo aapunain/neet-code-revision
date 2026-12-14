@@ -14,6 +14,7 @@
         "is-anagram",
         "is-palindrome",
         "longest-common-prefix",
+        "longest-substring-without-duplicates",
         "max-water-container",
         "non-cyclical-number",
         "plus-one",
