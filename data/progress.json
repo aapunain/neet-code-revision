@@ -17,6 +17,7 @@
         "sort-characters-by-frequency",
         "sort-colors",
         "string-encode-and-decode",
+        "three-integer-sum",
         "two-integer-sum",
         "two-integer-sum-ii"
       ]
