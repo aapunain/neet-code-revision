@@ -22,7 +22,8 @@
         "string-encode-and-decode",
         "three-integer-sum",
         "two-integer-sum",
-        "two-integer-sum-ii"
+        "two-integer-sum-ii",
+        "valid-sudoku"
       ]
     }
   ]
