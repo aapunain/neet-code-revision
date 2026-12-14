@@ -12,6 +12,7 @@
         "is-anagram",
         "is-palindrome",
         "longest-common-prefix",
+        "plus-one",
         "products-of-array-discluding-self",
         "remove-duplicates-from-sorted-array",
         "sort-characters-by-frequency",
