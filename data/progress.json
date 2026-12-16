@@ -13,6 +13,7 @@
         "find-all-numbers-disappeared-in-an-array",
         "is-anagram",
         "is-palindrome",
+        "largest-number",
         "longest-common-prefix",
         "longest-substring-without-duplicates",
         "max-water-container",
