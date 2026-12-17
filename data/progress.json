@@ -20,6 +20,7 @@
         "is-anagram",
         "is-palindrome",
         "largest-number",
+        "linked-list-cycle-detection",
         "longest-common-prefix",
         "longest-consecutive-sequence",
         "longest-repeating-substring-with-replacement",
