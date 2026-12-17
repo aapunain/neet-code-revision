@@ -6,6 +6,7 @@
       "startedAt": "2026-12-05T13:13:40Z",
       "completed": [
         "anagram-groups",
+        "binary-search",
         "buy-and-sell-crypto",
         "check-if-array-is-sorted-and-rotated",
         "contains-duplicate-ii",
