@@ -5,6 +5,7 @@
       "number": 1,
       "startedAt": "2026-12-05T13:13:40Z",
       "completed": [
+        "add-two-numbers",
         "anagram-groups",
         "binary-search",
         "buy-and-sell-crypto",
