@@ -37,6 +37,7 @@
         "products-of-array-discluding-self",
         "remove-duplicates-from-sorted-array",
         "remove-node-from-end-of-linked-list",
+        "reorder-linked-list",
         "reverse-a-linked-list",
         "rotate-matrix",
         "search-2d-matrix",
