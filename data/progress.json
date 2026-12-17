@@ -16,6 +16,7 @@
         "find-all-numbers-disappeared-in-an-array",
         "find-first-and-last-position-of-element-in-sorted-array",
         "find-minimum-in-rotated-sorted-array",
+        "find-target-in-rotated-sorted-array",
         "is-anagram",
         "is-palindrome",
         "largest-number",
