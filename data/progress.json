@@ -53,7 +53,8 @@
         "time-based-key-value-store",
         "two-integer-sum",
         "two-integer-sum-ii",
-        "valid-sudoku"
+        "valid-sudoku",
+        "validate-parentheses"
       ]
     }
   ]
