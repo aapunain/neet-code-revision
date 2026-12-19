@@ -23,6 +23,7 @@
         "find-first-and-last-position-of-element-in-sorted-array",
         "find-minimum-in-rotated-sorted-array",
         "find-target-in-rotated-sorted-array",
+        "implement-prefix-tree",
         "is-anagram",
         "is-palindrome",
         "largest-number",
