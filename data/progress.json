@@ -26,6 +26,7 @@
         "is-anagram",
         "is-palindrome",
         "largest-number",
+        "largest-rectangle-in-histogram",
         "linked-list-cycle-detection",
         "longest-common-prefix",
         "longest-consecutive-sequence",
