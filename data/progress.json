@@ -30,6 +30,7 @@
         "is-palindrome",
         "largest-number",
         "largest-rectangle-in-histogram",
+        "last-stone-weight",
         "linked-list-cycle-detection",
         "longest-common-prefix",
         "longest-consecutive-sequence",
