@@ -63,6 +63,7 @@
         "sort-colors",
         "spiral-matrix",
         "string-encode-and-decode",
+        "task-scheduling",
         "three-integer-sum",
         "time-based-key-value-store",
         "two-integer-sum",
