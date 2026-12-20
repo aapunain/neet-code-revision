@@ -28,6 +28,7 @@
         "find-target-in-rotated-sorted-array",
         "heap",
         "implement-prefix-tree",
+        "invert-a-binary-tree",
         "is-anagram",
         "is-palindrome",
         "kth-largest-integer-in-a-stream",
