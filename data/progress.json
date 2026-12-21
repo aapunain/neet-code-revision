@@ -18,6 +18,7 @@
         "check-if-array-is-sorted-and-rotated",
         "contains-duplicate-ii",
         "copy-linked-list-with-random-pointer",
+        "count-good-nodes-in-binary-tree",
         "counting-words-with-a-given-prefix",
         "daily-temperatures",
         "depth-of-binary-tree",
@@ -47,6 +48,8 @@
         "longest-consecutive-sequence",
         "longest-repeating-substring-with-replacement",
         "longest-substring-without-duplicates",
+        "lowest-common-ancestor-in-binary-search-tree",
+        "lowest-common-ancestor-of-a-binary-tree",
         "lru-cache",
         "max-water-container",
         "merge-two-sorted-linked-lists",
@@ -77,6 +80,7 @@
         "time-based-key-value-store",
         "two-integer-sum",
         "two-integer-sum-ii",
+        "valid-binary-search-tree",
         "valid-sudoku",
         "validate-parentheses"
       ]
