@@ -38,6 +38,7 @@
         "is-anagram",
         "is-palindrome",
         "kth-largest-integer-in-a-stream",
+        "kth-smallest-integer-in-bst",
         "largest-number",
         "largest-rectangle-in-histogram",
         "last-stone-weight",
