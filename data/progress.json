@@ -7,6 +7,7 @@
       "completed": [
         "add-two-numbers",
         "anagram-groups",
+        "balanced-binary-tree",
         "binary-search",
         "binary-tree-diameter",
         "binary-tree-right-side-view",
