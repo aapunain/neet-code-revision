@@ -11,6 +11,7 @@
         "binary-search",
         "binary-tree-diameter",
         "binary-tree-right-side-view",
+        "binary-tree-zigzag-level-order-traversal",
         "buy-and-sell-crypto",
         "capacity-to-ship-packages-within-d-days",
         "car-fleet",
