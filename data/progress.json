@@ -78,6 +78,7 @@
         "rotate-matrix",
         "same-binary-tree",
         "search-2d-matrix",
+        "search-for-word",
         "serialize-and-deserialize-binary-tree",
         "set-zeroes-in-matrix",
         "sort-characters-by-frequency",
