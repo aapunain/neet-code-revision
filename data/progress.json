@@ -75,6 +75,7 @@
         "remove-duplicates-from-sorted-array",
         "remove-node-from-end-of-linked-list",
         "reorder-linked-list",
+        "restore-ip-addresses",
         "reverse-a-linked-list",
         "rotate-matrix",
         "same-binary-tree",
