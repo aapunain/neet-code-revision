@@ -37,6 +37,7 @@
         "find-median-in-a-data-stream",
         "find-minimum-in-rotated-sorted-array",
         "find-target-in-rotated-sorted-array",
+        "generate-parentheses",
         "heap",
         "implement-prefix-tree",
         "invert-a-binary-tree",
