@@ -39,6 +39,7 @@
         "find-median-in-a-data-stream",
         "find-minimum-in-rotated-sorted-array",
         "find-target-in-rotated-sorted-array",
+        "first-missing-positive",
         "generate-parentheses",
         "heap",
         "implement-prefix-tree",
