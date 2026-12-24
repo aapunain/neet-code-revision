@@ -60,6 +60,7 @@
         "lowest-common-ancestor-of-a-binary-tree",
         "lru-cache",
         "max-water-container",
+        "merge-intervals",
         "merge-two-sorted-linked-lists",
         "middle-of-the-linked-list",
         "minimum-stack",
