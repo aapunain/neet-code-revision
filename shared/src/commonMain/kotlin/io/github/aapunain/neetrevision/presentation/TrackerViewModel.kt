@@ -4,9 +4,11 @@ import io.github.aapunain.neetrevision.catalog.QuestionCatalog
 import io.github.aapunain.neetrevision.data.ProgressException
 import io.github.aapunain.neetrevision.data.ProgressRepository
 import io.github.aapunain.neetrevision.data.TokenStore
+import io.github.aapunain.neetrevision.domain.RevisionFilter
 import io.github.aapunain.neetrevision.domain.RevisionRules
 import io.github.aapunain.neetrevision.model.ProgressData
 import io.github.aapunain.neetrevision.model.Question
+import io.github.aapunain.neetrevision.model.Topic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -76,6 +78,29 @@ class TrackerViewModel(
 
     fun selectRevision(number: Int) {
         if (data.revisions.any { it.number == number }) publish(selected = number)
+    }
+
+    fun setFilter(filter: RevisionFilter) {
+        _state.update { it.copy(filter = filter) }
+    }
+
+    fun toggleTopicCollapsed(topic: Topic) {
+        _state.update { state ->
+            val updated = if (topic in state.collapsedTopics) state.collapsedTopics - topic else state.collapsedTopics + topic
+            state.copy(collapsedTopics = updated)
+        }
+    }
+
+    fun toggleAllTopics() {
+        val visible =
+            _state.value.visibleSections
+                .map { it.topic }
+                .toSet()
+        if (visible.isEmpty()) return
+        _state.update { state ->
+            val updated = if (state.allVisibleCollapsed) state.collapsedTopics - visible else state.collapsedTopics + visible
+            state.copy(collapsedTopics = updated)
+        }
     }
 
     /** Marks a question done/not done in the current revision. Asks to connect when no token is stored. */

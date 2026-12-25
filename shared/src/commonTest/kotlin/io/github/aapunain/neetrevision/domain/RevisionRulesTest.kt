@@ -76,4 +76,43 @@ class RevisionRulesTest {
         assertEquals(1, sections[0].doneCount)
         assertEquals(2, sections[0].total)
     }
+
+    @Test
+    fun filterSectionsHidesEmptyTopicsAndPreservesOverallCounts() {
+        val questions =
+            listOf(
+                Question("a1", "Array 1", Topic.ARRAYS_AND_HASHING, Difficulty.EASY),
+                Question("a2", "Array 2", Topic.ARRAYS_AND_HASHING, Difficulty.HARD),
+                Question("t1", "Tree 1", Topic.TREES, Difficulty.EASY),
+            )
+        val sections = RevisionRules.sections(questions, Revision(1, now, listOf("a2", "t1")))
+
+        val all = RevisionRules.filterSections(sections, RevisionFilter.ALL)
+        assertEquals(listOf(Topic.ARRAYS_AND_HASHING, Topic.TREES), all.map { it.topic })
+        assertEquals(listOf("a1", "a2", "t1"), all.flatMap { it.items }.map { it.question.slug })
+
+        val notRevised = RevisionRules.filterSections(sections, RevisionFilter.NOT_REVISED)
+        assertEquals(listOf(Topic.ARRAYS_AND_HASHING), notRevised.map { it.topic })
+        assertEquals(listOf("a1"), notRevised.single().items.map { it.question.slug })
+        assertEquals(1, notRevised.single().doneCount)
+        assertEquals(2, notRevised.single().total)
+
+        val revised = RevisionRules.filterSections(sections, RevisionFilter.REVISED)
+        assertEquals(listOf(Topic.ARRAYS_AND_HASHING, Topic.TREES), revised.map { it.topic })
+        assertEquals(listOf("a2", "t1"), revised.flatMap { it.items }.map { it.question.slug })
+        assertEquals(1, revised[0].doneCount)
+        assertEquals(2, revised[0].total)
+        assertEquals(1, revised[1].doneCount)
+        assertEquals(1, revised[1].total)
+    }
+
+    @Test
+    fun filterSectionsReturnsEmptyListWhenNoItemsMatch() {
+        val questions = listOf(Question("a1", "Array 1", Topic.ARRAYS_AND_HASHING, Difficulty.EASY))
+        val noneDone = RevisionRules.sections(questions, Revision(1, now, emptyList()))
+        val allDone = RevisionRules.sections(questions, Revision(1, now, listOf("a1")))
+
+        assertEquals(emptyList(), RevisionRules.filterSections(noneDone, RevisionFilter.REVISED))
+        assertEquals(emptyList(), RevisionRules.filterSections(allDone, RevisionFilter.NOT_REVISED))
+    }
 }

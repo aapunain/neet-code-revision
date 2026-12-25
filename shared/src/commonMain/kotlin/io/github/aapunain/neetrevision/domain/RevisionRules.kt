@@ -51,6 +51,38 @@ object RevisionRules {
             }
         }
     }
+
+    /** Returns sections containing at least one item matching [filter], keeping each topic's overall counts. */
+    fun filterSections(
+        sections: List<TopicSection>,
+        filter: RevisionFilter,
+    ): List<FilteredTopicSection> =
+        sections.mapNotNull { section ->
+            val matching =
+                when (filter) {
+                    RevisionFilter.ALL -> section.items
+                    RevisionFilter.NOT_REVISED -> section.items.filter { !it.isDone }
+                    RevisionFilter.REVISED -> section.items.filter { it.isDone }
+                }
+            if (matching.isEmpty()) {
+                null
+            } else {
+                FilteredTopicSection(
+                    topic = section.topic,
+                    items = matching,
+                    doneCount = section.doneCount,
+                    total = section.total,
+                )
+            }
+        }
+}
+
+enum class RevisionFilter(
+    val label: String,
+) {
+    ALL("All"),
+    NOT_REVISED("Not revised"),
+    REVISED("Revised"),
 }
 
 data class QuestionItem(
@@ -65,3 +97,10 @@ data class TopicSection(
     val doneCount: Int get() = items.count { it.isDone }
     val total: Int get() = items.size
 }
+
+data class FilteredTopicSection(
+    val topic: Topic,
+    val items: List<QuestionItem>,
+    val doneCount: Int,
+    val total: Int,
+)

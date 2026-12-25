@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first. 
 
 ## Unreleased
 
+### Added
+
+- Collapsible and expandable category sections with a rotating chevron and a `Collapse all` / `Expand all` toggle
+  ([spec 0002](docs/specs/0002-collapsible-topics-and-filter.md)).
+- Filter pills (`All`, `Not revised`, `Revised`) with live counts; empty categories are hidden while overall topic
+  and header progress totals stay unchanged.
+
 ### Fixed
 
 - The live site showed the README instead of the app. The Pages source was "Deploy from a branch", so every

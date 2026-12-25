@@ -1,5 +1,8 @@
 package io.github.aapunain.neetrevision.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,11 +40,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.aapunain.neetrevision.domain.TopicSection
+import io.github.aapunain.neetrevision.domain.FilteredTopicSection
+import io.github.aapunain.neetrevision.domain.RevisionFilter
+import io.github.aapunain.neetrevision.model.Topic
 import io.github.aapunain.neetrevision.presentation.ConnectState
 import io.github.aapunain.neetrevision.presentation.RevisionSummary
 import io.github.aapunain.neetrevision.presentation.SaveStatus
@@ -73,7 +88,19 @@ fun TrackerScreen(viewModel: TrackerViewModel) {
             )
             RevisionTabs(state.revisions, state.selectedRevision, state.currentRevision, viewModel::selectRevision)
             state.notice?.let { Notice(it, onDismiss = viewModel::dismissNotice) }
-            Body(state, onRetry = viewModel::load, onSetDone = viewModel::setDone)
+            if (!state.isLoading && state.loadError == null) {
+                FilterBar(
+                    state = state,
+                    onSelectFilter = viewModel::setFilter,
+                    onToggleAll = viewModel::toggleAllTopics,
+                )
+            }
+            Body(
+                state = state,
+                onRetry = viewModel::load,
+                onToggleCollapse = viewModel::toggleTopicCollapsed,
+                onSetDone = viewModel::setDone,
+            )
         }
     }
 
@@ -181,6 +208,53 @@ private fun RevisionTabs(
 }
 
 @Composable
+private fun FilterBar(
+    state: TrackerUiState,
+    onSelectFilter: (RevisionFilter) -> Unit,
+    onToggleAll: () -> Unit,
+) {
+    val pillShape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RevisionFilter.entries.forEach { option ->
+            val isSelected = option == state.filter
+            val count =
+                when (option) {
+                    RevisionFilter.ALL -> state.totalCount
+                    RevisionFilter.NOT_REVISED -> state.notRevisedCount
+                    RevisionFilter.REVISED -> state.doneCount
+                }
+            Text(
+                text = "${option.label} ($count)",
+                fontSize = 13.sp,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier
+                        .clip(pillShape)
+                        .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, pillShape)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .clickable(role = Role.RadioButton) { onSelectFilter(option) }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        if (state.visibleSections.isNotEmpty()) {
+            TextButton(onClick = onToggleAll) {
+                Text(
+                    if (state.allVisibleCollapsed) "Expand all" else "Collapse all",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun Notice(
     text: String,
     onDismiss: () -> Unit,
@@ -201,6 +275,7 @@ private fun Notice(
 private fun Body(
     state: TrackerUiState,
     onRetry: () -> Unit,
+    onToggleCollapse: (Topic) -> Unit,
     onSetDone: (String, Boolean) -> Unit,
 ) {
     when {
@@ -218,17 +293,34 @@ private fun Body(
 
         else -> {
             val uriHandler = LocalUriHandler.current
+            val visibleSections = state.visibleSections
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (!state.isViewingCurrent) {
                     item { ReadOnlyBanner("Viewing a past revision (read-only).") }
                 }
-                items(state.sections, key = { it.topic.name }) { section ->
-                    TopicCard(
-                        section = section,
-                        showActions = state.isViewingCurrent,
-                        onOpen = { uriHandler.openUri(it) },
-                        onSetDone = onSetDone,
-                    )
+                if (visibleSections.isEmpty()) {
+                    item {
+                        val message =
+                            when (state.filter) {
+                                RevisionFilter.NOT_REVISED -> "All questions are revised in Revision ${state.selectedRevision}."
+                                RevisionFilter.REVISED -> "No revised questions in Revision ${state.selectedRevision}."
+                                RevisionFilter.ALL -> "No questions to display."
+                            }
+                        Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
+                        }
+                    }
+                } else {
+                    items(visibleSections, key = { it.topic.name }) { section ->
+                        TopicCard(
+                            section = section,
+                            isCollapsed = section.topic in state.collapsedTopics,
+                            showActions = state.isViewingCurrent,
+                            onToggleCollapse = { onToggleCollapse(section.topic) },
+                            onOpen = { uriHandler.openUri(it) },
+                            onSetDone = onSetDone,
+                        )
+                    }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
@@ -243,8 +335,10 @@ private fun ReadOnlyBanner(text: String) {
 
 @Composable
 private fun TopicCard(
-    section: TopicSection,
+    section: FilteredTopicSection,
+    isCollapsed: Boolean,
     showActions: Boolean,
+    onToggleCollapse: () -> Unit,
     onOpen: (String) -> Unit,
     onSetDone: (String, Boolean) -> Unit,
 ) {
@@ -256,8 +350,16 @@ private fun TopicCard(
             .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .background(MaterialTheme.colorScheme.surface),
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable(onClick = onToggleCollapse)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Chevron(isExpanded = !isCollapsed)
+                Spacer(Modifier.width(10.dp))
                 Text(section.topic.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Text("${section.doneCount} / ${section.total}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
@@ -270,13 +372,32 @@ private fun TopicCard(
                 drawStopIndicator = {},
             )
         }
-        section.items.forEach { item ->
-            QuestionRow(
-                item = item,
-                showAction = showActions,
-                onOpen = { onOpen(item.question.neetCodeUrl) },
-                onToggle = { onSetDone(item.question.slug, !item.isDone) },
-            )
+        AnimatedVisibility(visible = !isCollapsed) {
+            Column {
+                section.items.forEach { item ->
+                    QuestionRow(
+                        item = item,
+                        showAction = showActions,
+                        onOpen = { onOpen(item.question.neetCodeUrl) },
+                        onToggle = { onSetDone(item.question.slug, !item.isDone) },
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Chevron(isExpanded: Boolean) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val rotation by animateFloatAsState(if (isExpanded) 0f else -90f)
+    Canvas(Modifier.size(16.dp).graphicsLayer { rotationZ = rotation }) {
+        val path =
+            Path().apply {
+                moveTo(size.width * 0.22f, size.height * 0.36f)
+                lineTo(size.width * 0.50f, size.height * 0.66f)
+                lineTo(size.width * 0.78f, size.height * 0.36f)
+            }
+        drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

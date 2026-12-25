@@ -4,6 +4,7 @@ import io.github.aapunain.neetrevision.data.ProgressException
 import io.github.aapunain.neetrevision.data.ProgressRepository
 import io.github.aapunain.neetrevision.data.ProgressSnapshot
 import io.github.aapunain.neetrevision.data.TokenStore
+import io.github.aapunain.neetrevision.domain.RevisionFilter
 import io.github.aapunain.neetrevision.model.Difficulty
 import io.github.aapunain.neetrevision.model.ProgressData
 import io.github.aapunain.neetrevision.model.Question
@@ -257,5 +258,128 @@ class TrackerViewModelTest {
             vm.load()
             runCurrent()
             assertNull(vm.state.value.loadError)
+        }
+
+    @Test
+    fun setFilterUpdatesVisibleSectionsAndKeepsOverallTotals() =
+        runTest {
+            val repo = FakeRepository(ProgressData(revisions = listOf(Revision(1, "2025-01-01T00:00:00Z", listOf("a")))), "v0")
+            val vm = viewModel(repo)
+
+            assertEquals(RevisionFilter.ALL, vm.state.value.filter)
+            assertEquals(1, vm.state.value.doneCount)
+            assertEquals(1, vm.state.value.notRevisedCount)
+            assertEquals(2, vm.state.value.totalCount)
+
+            vm.setFilter(RevisionFilter.NOT_REVISED)
+            assertEquals(
+                listOf(Topic.TREES),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
+            assertEquals(1, vm.state.value.doneCount)
+            assertEquals(2, vm.state.value.totalCount)
+
+            vm.setFilter(RevisionFilter.REVISED)
+            assertEquals(
+                listOf(Topic.ARRAYS_AND_HASHING),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
+
+            vm.setFilter(RevisionFilter.ALL)
+            assertEquals(
+                listOf(Topic.ARRAYS_AND_HASHING, Topic.TREES),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
+        }
+
+    @Test
+    fun markDoneUpdatesFilteredSectionsImmediately() =
+        runTest {
+            val vm = viewModel()
+            vm.setFilter(RevisionFilter.NOT_REVISED)
+            assertEquals(
+                listOf(Topic.ARRAYS_AND_HASHING, Topic.TREES),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
+
+            vm.setDone("a", true)
+            assertEquals(
+                listOf(Topic.TREES),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
+            assertEquals(1, vm.state.value.notRevisedCount)
+
+            vm.setDone("b", true)
+            assertEquals(emptyList(), vm.state.value.visibleSections)
+            assertEquals(0, vm.state.value.notRevisedCount)
+        }
+
+    @Test
+    fun toggleTopicCollapsedAndToggleAllTopicsManageVisibleSections() =
+        runTest {
+            val vm = viewModel()
+            assertEquals(emptySet(), vm.state.value.collapsedTopics)
+            assertFalse(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleTopicCollapsed(Topic.ARRAYS_AND_HASHING)
+            assertEquals(setOf(Topic.ARRAYS_AND_HASHING), vm.state.value.collapsedTopics)
+            assertFalse(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleAllTopics()
+            assertEquals(setOf(Topic.ARRAYS_AND_HASHING, Topic.TREES), vm.state.value.collapsedTopics)
+            assertTrue(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleAllTopics()
+            assertEquals(emptySet(), vm.state.value.collapsedTopics)
+            assertFalse(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleTopicCollapsed(Topic.ARRAYS_AND_HASHING)
+            vm.toggleTopicCollapsed(Topic.ARRAYS_AND_HASHING)
+            assertEquals(emptySet(), vm.state.value.collapsedTopics)
+        }
+
+    @Test
+    fun toggleAllTopicsOnlyAffectsCurrentlyVisibleSections() =
+        runTest {
+            val repo = FakeRepository(ProgressData(revisions = listOf(Revision(1, "2025-01-01T00:00:00Z", listOf("a")))), "v0")
+            val vm = viewModel(repo)
+
+            vm.toggleTopicCollapsed(Topic.ARRAYS_AND_HASHING)
+            vm.setFilter(RevisionFilter.NOT_REVISED)
+            assertFalse(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleAllTopics()
+            assertEquals(setOf(Topic.ARRAYS_AND_HASHING, Topic.TREES), vm.state.value.collapsedTopics)
+            assertTrue(vm.state.value.allVisibleCollapsed)
+
+            vm.toggleAllTopics()
+            assertEquals(setOf(Topic.ARRAYS_AND_HASHING), vm.state.value.collapsedTopics)
+        }
+
+    @Test
+    fun filterAndCollapsedStatePersistAcrossRevisionSwitch() =
+        runTest {
+            val repo =
+                FakeRepository(
+                    ProgressData(revisions = listOf(Revision(1, "2024-12-01T00:00:00Z", listOf("a")), Revision(2, "2025-01-01T00:00:00Z"))),
+                    "v0",
+                )
+            val vm = viewModel(repo)
+            vm.setFilter(RevisionFilter.REVISED)
+            vm.toggleTopicCollapsed(Topic.ARRAYS_AND_HASHING)
+
+            vm.selectRevision(1)
+            assertEquals(RevisionFilter.REVISED, vm.state.value.filter)
+            assertEquals(setOf(Topic.ARRAYS_AND_HASHING), vm.state.value.collapsedTopics)
+            assertEquals(
+                listOf(Topic.ARRAYS_AND_HASHING),
+                vm.state.value.visibleSections
+                    .map { it.topic },
+            )
         }
 }

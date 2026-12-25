@@ -23,6 +23,8 @@ revisions, so this site lists the problems and tracks which ones are revised in 
 | R4 | A "New revision" button resets every problem to not done. It asks for confirmation first, warning that the current state will be lost, so data isn't lost by accident. | Done | [0001](../specs/0001-revision-tracker-mvp.md) |
 | R5 | Progress is stored as JSON in this GitHub repository, not in local browser storage, so it is not lost. | Done | [0001](../specs/0001-revision-tracker-mvp.md) |
 | R6 | Look and feel follow neetcode.io (dark theme, difficulty colors). | Done | [0001](../specs/0001-revision-tracker-mvp.md) |
+| R7 | Topic revision sections can be collapsed and expanded individually or all at once. | Done | [0002](../specs/0002-collapsible-topics-and-filter.md) |
+| R8 | Filter questions by All, Not revised, or Revised, hiding empty topic sections. | Done | [0002](../specs/0002-collapsible-topics-and-filter.md) |
 
 ## Explicit non-goals (owner decisions)
 

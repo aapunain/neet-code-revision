@@ -1,6 +1,10 @@
 package io.github.aapunain.neetrevision.presentation
 
+import io.github.aapunain.neetrevision.domain.FilteredTopicSection
+import io.github.aapunain.neetrevision.domain.RevisionFilter
+import io.github.aapunain.neetrevision.domain.RevisionRules
 import io.github.aapunain.neetrevision.domain.TopicSection
+import io.github.aapunain.neetrevision.model.Topic
 
 data class TrackerUiState(
     val isLoading: Boolean = true,
@@ -10,6 +14,8 @@ data class TrackerUiState(
     val selectedRevision: Int? = null,
     val currentRevision: Int? = null,
     val sections: List<TopicSection> = emptyList(),
+    val filter: RevisionFilter = RevisionFilter.ALL,
+    val collapsedTopics: Set<Topic> = emptySet(),
     val isConnected: Boolean = false,
     val saveStatus: SaveStatus = SaveStatus.Synced,
     val connect: ConnectState = ConnectState.Closed,
@@ -20,6 +26,9 @@ data class TrackerUiState(
     val canEdit: Boolean get() = isConnected && isViewingCurrent && !isLoading && loadError == null
     val doneCount: Int get() = sections.sumOf { it.doneCount }
     val totalCount: Int get() = sections.sumOf { it.total }
+    val notRevisedCount: Int get() = totalCount - doneCount
+    val visibleSections: List<FilteredTopicSection> get() = RevisionRules.filterSections(sections, filter)
+    val allVisibleCollapsed: Boolean get() = visibleSections.isNotEmpty() && visibleSections.all { it.topic in collapsedTopics }
 }
 
 data class RevisionSummary(
